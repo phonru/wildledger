@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-x+LJ79ltTTVsWQvVrkzT5yECxL5TGnfFcyzjv0zdCBE='; base-uri 'none'; form-action 'none'">
+<title>核数页 · Moodle 计算题复核</title>
+<style>:root{--paper:#fffefa;--bg:#f5f3ed;--ink:#20394e;--sub:#526578;--line:#d9ddd9;--orange:#ad431e;--soft:#ffebdf;--green:#177258;--gold:#835917;--lav:#69548e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.frame{width:min(1160px,94%);margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.top,.intro,.base,.bar,.pager,.card-head,.find,.navigator,.spot,.data-title,.title-group,.buttons,.logo,.rowButton,.metric{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top{min-height:70px}
+.logo{font-size:20px;letter-spacing:1px;font-weight:790;gap:9px}
+.logo span,.overline,.micro{font:600 11px/1.4 ui-monospace,Consolas,monospace;color:var(--sub);letter-spacing:1.6px}
+.logo span{padding-left:4px}
+button,input,select{border:1px solid #c7cece;border-radius:8px;background:var(--paper);color:inherit;font:inherit;font-weight:600;font-size:14px;max-width:100%;padding:8px 13px}
+button,select{cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover,select:hover{background:#ecf0f0;border-color:#78909b}
+.ink,.ink:enabled:hover{background:var(--ink);color:white}
+.ink:enabled:hover{background:#335371}
+:focus-visible{outline:3px solid #1271b1;outline-offset:2px}
+.intro{padding:28px 0 15px;align-items:end}
+.intro p{color:var(--sub);text-align:right;font-size:14px}
+.intro p b{font-size:19px;color:var(--ink);margin:0 2px}
+.intro span,.overline span{color:var(--orange);padding:0 5px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:.04em;line-height:1.4;margin-top:5px}
+h1 small{font:600 12px/1.4 system-ui;letter-spacing:0;margin-left:4px;border-radius:4px;vertical-align:middle;display:inline-block;padding:3px 8px;border:1px solid #dcc69a;color:#78531c;background:#fcf3dc}
+h2{font-size:17px}
+h3{font-size:16px}
+.scope{font-size:14px;color:var(--sub);border-left:3px solid #d18b58;padding-left:10px}
+#filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0 18px}
+.metric{font-weight:600;border-color:var(--line);padding:14px 18px;gap:6px;border-radius:12px;border-bottom:3px solid var(--line)}
+.metric b{font:600 26px/1.1 ui-monospace,Consolas,monospace}
+.metric[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.metric[aria-pressed=true] b{color:white}
+.work{display:grid;grid-template-columns:minmax(290px,30fr) minmax(0,70fr);gap:18px;align-items:start}
+aside,#detail{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 9px #243d5305;min-width:0}
+aside{padding:6px 12px}
+.find,.pager{padding:12px 6px}
+.find input{font-weight:400;max-width:135px;padding:6px 10px}
+.find h2{font-size:15px}
+#list{display:grid;gap:3px;padding:6px 0;border-block:1px solid var(--line)}
+.rowButton{border:1px solid transparent;background:transparent;text-align:left;width:100%;padding:11px 10px;font-weight:500;gap:6px}
+.rowButton[aria-current=true]{background:#e6edf1;border:1px solid #b8c8d4;box-shadow:inset 3px 0 var(--ink)}
+.rowButton b{font:600 16px ui-monospace,Consolas,monospace}
+.rowButton .hint{margin-right:auto;margin-left:5px;color:var(--sub);font-size:13px}
+.tag{display:inline-block;white-space:nowrap;font-size:12px;font-weight:650;letter-spacing:.03em;border-radius:6px;padding:3px 8px}
+.different,.source_only,.target_only{color:var(--orange);background:var(--soft)}
+.review{color:var(--gold);background:#f9efcf}
+.unpaired{color:var(--lav);background:#f0eaf9}
+.equal{color:var(--green);background:#ddf3e9}
+.metric:not([aria-pressed=true]){background:var(--paper)}
+.metric:not([aria-pressed=true]):hover{border-color:currentColor}
+.pager,.navigator,.micro-note,.meta,.base{font-size:13px;color:var(--sub)}
+.pager button,.navigator button{padding:4px 13px;min-height:34px;color:var(--ink)}
+#detail{padding:22px 25px;min-height:410px;scroll-margin:12px}
+.card-head h2{font-size:22px;letter-spacing:.02em}
+.title-group{justify-content:flex-start;flex-wrap:wrap;gap:9px}
+.title-group .tag{font-size:13px}
+.meta{margin-top:5px}
+.spot{background:#f1f4f3;border:1px solid #dfe6e5;border-radius:10px;margin:18px 0;padding:14px 17px;align-items:stretch;gap:15px}
+.spot>div{width:50%;display:grid;gap:3px}
+.spot>div+div{border-left:1px solid #c8d5d8;padding-left:20px}
+.spot span,.micro-note{font-size:13px;font-weight:500;color:var(--sub)}
+.spot b{font-size:17px}
+.data-title{border-top:1px solid var(--line);padding:15px 0 10px;flex-wrap:wrap}
+.data-title select{padding:5px 12px;min-width:145px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+td,th{padding:9px 11px;border-bottom:1px solid #e4e7e4;overflow-wrap:anywhere}
+th{font-size:13px;font-weight:600;background:#f5f4ef;color:var(--sub)}
+td:first-child{font-weight:600}
+.detail-note{margin:14px 0 5px;color:var(--sub);font-size:14px}
+.callout{background:#fcf3e1;padding:12px 14px;border-radius:8px;color:#744f19;font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+.callout.different{background:#fff1e8;color:#963915}
+.callout.equal{background:#e3f4ef;color:#176349}
+.callout p+p{margin-top:4px}
+.delta{color:var(--orange);font-weight:600}
+.navigator{margin-top:10px}
+.data-head{margin:18px 0 9px}
+.empty{padding:32px 10px;text-align:center;font-size:15px;color:var(--sub)}
+.base{margin:20px 0 42px}
+.base button{font-size:13px;white-space:nowrap}
+dialog{color:inherit;border:1px solid var(--line);border-radius:14px;max-width:min(610px,94vw);padding:25px;background:var(--paper)}
+dialog::backdrop{background:#13263770}
+ol{padding-left:20px}li+li{margin-top:10px}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:880px){
+  .metric{padding:10px}.metric b{font-size:21px}
+  .work{grid-template-columns:260px minmax(0,1fr);gap:12px}
+  aside{padding:5px 8px}#detail{padding:17px}
+  .spot{padding:12px;gap:8px}.spot>div+div{padding-left:12px}
+  .spot b{font-size:15px}td,th{padding:8px 5px}
+}
+@media(max-width:730px){
+  .top{min-height:60px}.logo span{display:none}.logo{font-size:17px;gap:6px}.logo svg{width:30px;height:30px}
+  .intro{display:block;padding:18px 0 10px}.intro p{text-align:left;margin-top:6px;font-size:13px}
+  .scope{font-size:13px}.buttons{gap:6px}.buttons button{font-size:13px;padding:6px 9px}
+  #filters{gap:4px;margin:15px 0 10px;grid-template-columns:repeat(4,1fr)}
+  .metric{font-size:12px;display:grid;justify-items:center;justify-content:center;gap:5px;padding:7px 2px;border-radius:8px}
+  .metric:first-child{grid-column:1/-1;display:flex;align-items:center;gap:7px}
+  .metric b{font-size:17px}
+  .work{display:flex;flex-direction:column;align-items:stretch}
+  .find{padding:4px 5px 8px}.find input{padding:4px 7px}
+  #list{display:flex;flex-wrap:wrap;gap:3px}
+  .rowButton{width:calc(50% - 2px);padding:7px 5px;justify-content:space-between}
+  .rowButton .hint{display:none}.rowButton b{font-size:14px}.rowButton .tag{padding:3px 5px}
+  .pager{padding:6px 5px}.pager button{min-height:30px}
+  .card-head h2{font-size:19px}.card-head{flex-wrap:wrap;gap:4px}
+  .spot{margin:13px 0}.spot b{font-size:14px}
+  .spot span{font-size:12px}
+  #detail{padding:14px}.micro{letter-spacing:1px}table{font-size:13px}th{font-size:12px}td,th{padding:8px 4px}
+  .data-title{padding:10px 0;gap:6px}.data-title select{font-size:13px;min-width:100px}
+  .callout{padding:9px;font-size:13px}
+}
+@media(max-width:365px){.buttons button{font-size:12px;padding:6px}.frame{width:96%}.tag{letter-spacing:0}.rowButton{gap:1px}}
+@media print{
+  @page{margin:13mm;size:A4}
+  body,header,#detail,.frame{background:white;color:#172633;width:100%}
+  .buttons,#filters,aside,.base,.navigator button,dialog{display:none!important}
+  .top{min-height:42px}.intro{padding:10px 0}h1{font-size:23px}
+  .work{display:block}#detail{padding:14px 0;border:none;box-shadow:none}
+  .spot,.data-title,.callout,tr{break-inside:avoid}
+  .card-head,.data-head{break-after:avoid}
+  .tag,.callout,.spot{print-color-adjust:exact}
+  th,td{padding:5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="frame top">
+    <div class="logo"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="9" fill="#243d53"/>
+      <path d="M9 9v17h13V9z" fill="#ffb288"/><path d="M15 11v17h12V11z" fill="white"/>
+      <path d="M18 16h6m-6 4h6m-6 4h4" fill="none" stroke="#243d53" stroke-width="1.6"/>
+    </svg>核数页 <span>WILDLEDGER</span></div>
+    <div class="buttons"><button id="help">读表说明</button><button id="print" class="ink">打印当前页</button></div>
+  </div>
+</header>
+<main class="frame">
+  <div class="intro">
+    <div><div class="overline">MOODLE XML <span>/</span> 双文件对照</div>
+    <h1>计算题数据复核 <small id="demo" hidden>虚构示例</small></h1></div>
+    <p>原题库 <b id="aCount"></b> 道计算题 <span>→</span> 测验 <b id="bCount"></b> 道<br>
+      仅列测验中的计算题，序号包含分类节点。</p>
+  </div>
+  <p class="scope" id="scope"></p>
+  <nav aria-label="筛选测验题目" id="filters"></nav>
+  <div class="work">
+    <aside aria-label="测验题目">
+      <div class="find"><h2>测验序号</h2>
+        <input type="search" inputmode="numeric" maxlength="5" id="search" aria-label="按测验序号精确查找" placeholder="输入序号">
+      </div>
+      <div id="list"></div>
+      <div class="pager">
+        <button id="prev" aria-label="上一页题目">←</button><span aria-live="polite" id="result"></span>
+        <button id="next" aria-label="下一页题目">→</button>
+      </div>
+    </aside>
+    <section id="detail" aria-label="题目详情" tabindex="-1"></section>
+  </div>
+  <div class="base"><span>原题库分类导出作为参照 · 不含题文、题名和原始取值</span>
+  <button id="json">下载完整 JSON</button></div>
+  <div class="sr" role="status" id="notice"></div>
+  <noscript>请在允许本地脚本的浏览器中打开。也可用命令行生成 .txt 或 .json 报告。</noscript>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="bar"><h2 id="guideTitle">如何复核</h2><button id="close" autofocus>关闭</button></div>
+  <ol>
+    <li>用原始题库的分类导出作参照。单题导出也可能没有数据。先核对测验是否锁定旧版。配对只表示可见文字和识别字段相符。</li>
+    <li>每项的序号从 1 开始，计入所有直接的 question 元素，包括分类。行号从文件第一行开始。请在未重新排版的源文件里定位。</li>
+    <li>通配符按定义名称对齐，依次列出题库定义和测验新增的定义。定义位置从各自题目内的第一个定义数起，行号是文件行号。明细按 number 配对，比较 XML 解码后的文字。1 和 1.0 会显示为文字变化。</li>
+    <li>“声明”取自 itemcount，“列报”取自 number_of_items，“实有”是可读的保存行数。声明外的行不一定有错。缺号只提示第一个，完整差异请看编号明细。</li>
+    <li>若本题出现重复容器、重复编号或字段残缺，整题留给人工复核。所比项相同也不说明版本、答案、附件或重新导入后的值相同。</li>
+    <li>打印仅含当前题的当前定义和当前页明细。JSON 保留所有题的复核结果。交接前请确认题序、计数和位置可以分享。</li>
+  </ol>
+</dialog>
+<script id="payload" type="application/json">{"report":{"format":"wildledger-1","demo":true,"scope":"saved_rows_and_settings_only","versions_verified":false,"source":{"total":10,"calculated":9},"target":{"total":9,"calculated":8},"summary":{"different":3,"review":2,"unpaired":1,"equal":2},"items":[{"source":{"ordinal":2,"line":4},"target":{"ordinal":2,"line":4},"kind":"calculated","basis":"id","state":"different","problems":[],"datasets":[{"source":{"line":9,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":null,"fields":[],"rows":[],"state":"source_only"}],"baseline":true,"source_count":1,"target_count":0},{"source":{"ordinal":4,"line":50},"target":{"ordinal":3,"line":9},"kind":"calculated","basis":"id","state":"different","problems":[],"datasets":[{"source":{"line":55,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":{"line":30,"ordinal":2,"itemcount":3,"number_of_items":2,"actual":2,"flags":["gap"],"first_gap":2},"fields":["number_of_items"],"rows":[[1,65,41],[2,66,null]],"state":"different"},{"source":{"line":71,"ordinal":2,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":{"line":14,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"fields":[],"rows":[],"state":"equal"}],"baseline":true,"source_count":2,"target_count":2},{"source":{"ordinal":5,"line":89},"target":{"ordinal":4,"line":47},"kind":"calculated","basis":"id","state":"review","problems":[],"datasets":[],"baseline":false,"source_count":0,"target_count":0},{"source":{"ordinal":6,"line":94},"target":{"ordinal":5,"line":52},"kind":"calculated","basis":"id","state":"equal","problems":[],"datasets":[{"source":{"line":99,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":{"line":57,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"fields":[],"rows":[],"state":"equal"}],"baseline":true,"source_count":1,"target_count":1},{"source":{"ordinal":7,"line":117},"target":{"ordinal":6,"line":75},"kind":"calculated","basis":"id","state":"review","problems":[{"side":"target","line":91,"issue":"duplicate_number","field":"number"}],"datasets":[],"baseline":null,"source_count":1,"target_count":null},{"source":{"ordinal":3,"line":27},"target":{"ordinal":7,"line":98},"kind":"calculated","basis":"id","state":"different","problems":[],"datasets":[{"source":{"line":32,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":{"line":103,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"fields":["status"],"rows":[],"state":"different"}],"baseline":true,"source_count":1,"target_count":1},{"source":{"ordinal":9,"line":163},"target":{"ordinal":8,"line":121},"kind":"calculated","basis":"id","state":"equal","problems":[],"datasets":[{"source":{"line":168,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"target":{"line":126,"ordinal":1,"itemcount":3,"number_of_items":3,"actual":3,"flags":[],"first_gap":null},"fields":[],"rows":[],"state":"equal"}],"baseline":true,"source_count":1,"target_count":1},{"source":null,"target":{"ordinal":9,"line":144},"kind":"calculated","basis":"unmatched","state":"unpaired","problems":[],"datasets":[],"baseline":null,"source_count":null,"target_count":null}]},"states":{"different":"有差异","review":"待核实","unpaired":"未配对","equal":"所比项相同"},"basis":{"id":"同题型、唯一题号、同题名且题面文字相同","name":"题号有空缺，按同题型、唯一同名与相同题面文字配对","unmatched":"原题库中未找到同类候选","reused_id":"同类题号重复，无法确定对应关系","reused_name":"同类题名重复，无法按名称确认","conflicting_id":"题名相同，非空题号不同","claimed_id":"按同名找到的题库题号已出现在测验另一题","text_mismatch":"题名或题面文字不一致，请先核对题目版本","source_identity":"题库的题号、题名或题面结构存疑","target_identity":"测验的题号、题名或题面结构存疑"},"problems":{"repeated":"同一位置有多个字段或容器","absent":"缺少字段","blank":"字段内容为空","unexpected":"结构超出支持范围","index":"编号或计数不符合要求","duplicate_name":"通配符名称重复","duplicate_number":"保存行编号重复"},"caveat":"只核对已导出数据。测验可能固定旧版，请核实题目版本。不能据此推断丢失或重导结果。"}
+</script>
+<script>'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const {report, states, basis, problems, caveat} = JSON.parse(byId('payload').textContent);
+  const kind = {calculated:'计算题', calculatedmulti:'计算选择题', calculatedsimple:'简单计算题'};
+  const status = {...states, source_only:'仅题库有', target_only:'仅测验有'};
+  const labels = {status:'共享状态', type:'定义类型', distribution:'分布', minimum:'下界',
+    maximum:'上界', decimals:'小数位', itemcount:'声明行数', number_of_items:'列报行数'};
+  const sides = {source:'题库', target:'测验'};
+  const all = report.items;
+  const perPage = 8, linePage = 12;
+  let rows = all, filter = 'all', page = 0, selected = report.demo ? all[1] : all[0];
+  let definition = 0, subpage = 0;
+  const el = (tag, text, cls) => {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (cls) element.className = cls;
+    return element;
+  };
+  const block = (cls,...children) => {
+    const group = el('div',undefined,cls);
+    group.append(...children);
+    return group;
+  };
+  const num = item => '#' + String(item.ordinal).padStart(3,'0');
+  const fileLine = n => n == null ? '—' : '第 '+n+' 行';
+  const tag = state => el('span',status[state],'tag '+state);
+  function table(headings, label) {
+    const grid = el('table');
+    grid.setAttribute('aria-label', label);
+    const tr = grid.createTHead().insertRow();
+    for (const text of headings) {
+      const th = el('th',text);
+      th.scope = 'col';
+      tr.append(th);
+    }
+    const body = grid.createTBody();
+    return [grid, cells => {
+      const row = body.insertRow();
+      for (const text of cells) {
+        const cell = row.insertCell();
+        if (typeof text === 'object') cell.append(text);
+        else cell.textContent = text;
+      }
+    }];
+  }
+  function viewSpot(row) {
+    return block('spot',...['source','target'].map(key => {
+      const loc = row[key], count = row[key+'_count'];
+      const title = sides[key] + (key === 'source' ? ' · 参照' : ' · 目标');
+      return block('', el('span',title), el('b',loc ? num(loc)+' · '+fileLine(loc.line) : '无唯一参照'),
+        el('span',count == null ? '未比较定义' : '定义 '+count+' 个'));
+    }));
+  }
+  function notices(key,info) {
+    const messages = {empty:'没有可读的保存行', tally:'列报行数与实有不符',
+      no_tally:'未列报 number_of_items', extra:'实有行数超过声明', gap:'首个缺号为 '+info.first_gap,
+      beyond:'有编号超出声明范围'};
+    return sides[key]+' · '+info.flags.map(f => messages[f]).join('，')+'。';
+  }
+  function rowTable(data,root) {
+    const length = data.rows.length;
+    if (!length) return;
+    const [grid,add] = table(['编号','题库位置','测验位置','观察结果'],'保存行编号差异');
+    const start = subpage * linePage;
+    for (const [n,a,b] of data.rows.slice(start,start+linePage)) {
+      const text = !a ? '仅测验有' : !b ? '仅题库有' : '文字变化';
+      add([String(n),fileLine(a),fileLine(b),el('span',text,'delta')]);
+    }
+    root.append(el('h3','编号差异 · '+length+' 行','data-head'),grid);
+    if (length <= linePage) return;
+    const pages = Math.ceil(length / linePage);
+    function turn(increment, title, id) {
+      const button = el('button',title);
+      button.id = id;
+      button.disabled = subpage+increment < 0 || subpage+increment >= pages;
+      button.onclick = () => {
+        subpage += increment;
+        show();
+        const next = byId(id);
+        (next.disabled ? byId(increment > 0 ? 'earlier':'later') : next).focus({preventScroll:true});
+        byId('range').scrollIntoView({block:'nearest'});
+        byId('notice').textContent = byId('range').textContent;
+      };
+      return button;
+    }
+    const range = el('span','明细第 '+(subpage+1)+' / '+pages+' 页');
+    range.id = 'range';
+    root.append(block('navigator',turn(-1,'上一页','earlier'),range,turn(1,'下一页','later')));
+  }
+  function dataset(d,root) {
+    const [tableNode,add] = table(['文件','定义位置','声明','列报','实有'],'保存行计数');
+    const flags = [];
+    for (const key of ['source','target']) {
+      const info = d[key];
+      if (!info) add([sides[key],'未见定义','—','—','—']);
+      else {
+        add([sides[key],num(info)+' · '+fileLine(info.line),info.itemcount,info.number_of_items ?? '—',info.actual]);
+        if (info.flags.length) flags.push(el('p',notices(key,info)));
+      }
+    }
+    root.append(tableNode);
+    if (flags.length) root.append(block('callout',...flags));
+    if (d.fields.length) {
+      root.append(el('p','设置或计数变化 · '+d.fields.map(f=>labels[f]).join('、'),'detail-note'));
+    }
+    if (d.state === 'source_only') {
+      root.append(el('p','测验文件中未见这个同名定义。请在两边的题目位置核对通配符与版本。','callout different'));
+    } else if (d.state === 'target_only') {
+      root.append(el('p','题库文件中未见这个同名定义。请确认分类、版本与名称。','callout different'));
+    } else if (d.state === 'equal') {
+      root.append(el('p','这个定义的六项设置、两处计数、编号及保存值文字相同。','callout equal'));
+    }
+    rowTable(d,root);
+    if (d.rows.length) root.append(el('p','明细只列差异。文字变化包括数值写法不同，例如 1 与 1.0。','detail-note'));
+  }
+  function show() {
+    const root = byId('detail'), row = selected;
+    root.replaceChildren();
+    if (!row) {
+      const message = !all.length ? '测验中没有支持的计算题，无法核对。请检查文件与导出范围。' :
+        '没有符合条件的题目。可清空序号或选择“全部”。';
+      root.append(el('p',message,'empty'));
+      byId('print').disabled = true;
+      byId('notice').textContent = message;
+      return;
+    }
+    byId('print').disabled = false;
+    const heading = '测验 '+num(row.target);
+    root.append(block('card-head',block('title-group',el('h2',heading),tag(row.state)),
+      el('span',kind[row.kind],'micro-note')),
+      el('p',basis[row.basis],'meta'),viewSpot(row));
+    if (row.state === 'unpaired') {
+      root.append(el('p','没有自动比较这道题。请在原题库里确认题型、题名、题号及版本。','callout'));
+    }
+    if (row.baseline === false) {
+      root.append(el('p','参照题没有保存行，无法据此核实原有值。请检查原题库分类导出。','callout'));
+    }
+    for (const p of row.problems) {
+      root.append(el('p',sides[p.side]+' · '+fileLine(p.line)+' · '+p.field+' · '+problems[p.issue]+'。此题需人工复核。','callout'));
+    }
+    if (row.datasets.length) {
+      const d = row.datasets[definition];
+      const title = block('data-title',block('title-group',el('h3','通配符定义'),tag(d.state)));
+      if (row.datasets.length>1) {
+        const choice = el('select');
+        choice.id = 'definition';
+        choice.setAttribute('aria-label','切换定义');
+        row.datasets.forEach((item,i) => {
+          const option = el('option',(i+1)+' / '+row.datasets.length+' · '+status[item.state]);
+          option.value = i;
+          choice.append(option);
+        });
+        choice.value = definition;
+        choice.onchange = () => {
+          definition = Number(choice.value); subpage = 0; show(); byId('definition').focus({preventScroll:true});
+        };
+        title.append(choice);
+      } else title.append(el('span','1 / 1','micro-note'));
+      root.append(title);
+      dataset(d,root);
+    }
+    byId('notice').textContent = heading+'，'+states[row.state] +
+      (row.datasets.length ? '，当前定义 '+(definition+1)+'，共 '+row.datasets.length+' 个。':'。');
+  }
+  function choose(row) {
+    selected = row;
+    subpage = 0;
+    definition = Math.max(0,row?.datasets.findIndex(d=>d.state!=='equal') ?? 0);
+    show();
+  }
+  function renderList() {
+    const list = byId('list');
+    list.replaceChildren();
+    const pages = Math.ceil(rows.length/perPage);
+    byId('prev').disabled = !page;
+    byId('next').disabled = page+1 >= pages;
+    byId('result').textContent = pages ? (page+1)+' / '+pages+' 页 · '+rows.length+' 道' : '0 道';
+    for (const row of rows.slice(page*perPage,(page+1)*perPage)) {
+      const button = el('button',undefined,'rowButton');
+      button.setAttribute('aria-current',String(row===selected));
+      button.append(el('b',num(row.target)),el('span',fileLine(row.target.line),'hint'),tag(row.state));
+      button.onclick = () => {
+        for (const btn of list.children) btn.setAttribute('aria-current',String(button===btn));
+        choose(row);
+        if (window.matchMedia('(max-width:730px)').matches) {
+          byId('detail').focus({preventScroll:true});
+          byId('detail').scrollIntoView({block:'start'});
+        }
+      };
+      list.append(button);
+    }
+  }
+  function apply() {
+    const value = byId('search').value.trim();
+    rows = all.filter(r => (filter === 'all' || r.state === filter) &&
+      (!value || (/^\d+$/.test(value) && Number(value) === r.target.ordinal)));
+    page = 0;
+    choose(rows[0]);renderList();
+  }
+  byId('aCount').textContent = report.source.calculated;
+  byId('bCount').textContent = report.target.calculated;
+  byId('scope').textContent = caveat;
+  byId('demo').hidden = !report.demo;
+  for (const [key,title] of Object.entries({all:'全部',...states})) {
+    const button = el('button',undefined,'metric '+key);
+    button.append(el('span',title),el('b',key === 'all' ? all.length : report.summary[key]));
+    button.dataset.filter = key;
+    button.setAttribute('aria-pressed',String(filter === key));
+    button.onclick = () => {
+      for (const btn of byId('filters').children) btn.setAttribute('aria-pressed',String(button===btn));
+      filter = key;
+      byId('search').value = '';
+      apply();
+    };
+    byId('filters').append(button);
+  }
+  byId('search').oninput = apply;
+  function turnPage(delta) {
+    page += delta;
+    choose(rows[page*perPage]);
+    renderList();
+    byId('list').firstElementChild?.focus();
+  }
+  byId('prev').onclick = () => turnPage(-1);
+  byId('next').onclick = () => turnPage(1);
+  byId('help').onclick = () => byId('guide').showModal();
+  byId('close').onclick = () => byId('guide').close();
+  byId('print').onclick = () => window.print();
+  byId('json').onclick = () => {
+    const link = el('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report)+'\n'],{type:'application/json'}));
+    link.download = report.demo ? 'wildledger-demo.json' : 'wildledger.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  };
+  choose(selected);
+  renderList();
+})();
+</script>
+</body>
+</html>

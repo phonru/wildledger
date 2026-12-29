@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-~DIGEST~'; base-uri 'none'; form-action 'none'">
+<title>核数页 · Moodle 计算题复核</title>
+<style>~STYLE~</style>
+</head>
+<body>
+<header>
+  <div class="frame top">
+    <div class="logo"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="9" fill="#243d53"/>
+      <path d="M9 9v17h13V9z" fill="#ffb288"/><path d="M15 11v17h12V11z" fill="white"/>
+      <path d="M18 16h6m-6 4h6m-6 4h4" fill="none" stroke="#243d53" stroke-width="1.6"/>
+    </svg>核数页 <span>WILDLEDGER</span></div>
+    <div class="buttons"><button id="help">读表说明</button><button id="print" class="ink">打印当前页</button></div>
+  </div>
+</header>
+<main class="frame">
+  <div class="intro">
+    <div><div class="overline">MOODLE XML <span>/</span> 双文件对照</div>
+    <h1>计算题数据复核 <small id="demo" hidden>虚构示例</small></h1></div>
+    <p>原题库 <b id="aCount"></b> 道计算题 <span>→</span> 测验 <b id="bCount"></b> 道<br>
+      仅列测验中的计算题，序号包含分类节点。</p>
+  </div>
+  <p class="scope" id="scope"></p>
+  <nav aria-label="筛选测验题目" id="filters"></nav>
+  <div class="work">
+    <aside aria-label="测验题目">
+      <div class="find"><h2>测验序号</h2>
+        <input type="search" inputmode="numeric" maxlength="5" id="search" aria-label="按测验序号精确查找" placeholder="输入序号">
+      </div>
+      <div id="list"></div>
+      <div class="pager">
+        <button id="prev" aria-label="上一页题目">←</button><span aria-live="polite" id="result"></span>
+        <button id="next" aria-label="下一页题目">→</button>
+      </div>
+    </aside>
+    <section id="detail" aria-label="题目详情" tabindex="-1"></section>
+  </div>
+  <div class="base"><span>原题库分类导出作为参照 · 不含题文、题名和原始取值</span>
+  <button id="json">下载完整 JSON</button></div>
+  <div class="sr" role="status" id="notice"></div>
+  <noscript>请在允许本地脚本的浏览器中打开。也可用命令行生成 .txt 或 .json 报告。</noscript>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="bar"><h2 id="guideTitle">如何复核</h2><button id="close" autofocus>关闭</button></div>
+  <ol>
+    <li>用原始题库的分类导出作参照。单题导出也可能没有数据。先核对测验是否锁定旧版。配对只表示可见文字和识别字段相符。</li>
+    <li>每项的序号从 1 开始，计入所有直接的 question 元素，包括分类。行号从文件第一行开始。请在未重新排版的源文件里定位。</li>
+    <li>通配符按定义名称对齐，依次列出题库定义和测验新增的定义。定义位置从各自题目内的第一个定义数起，行号是文件行号。明细按 number 配对，比较 XML 解码后的文字。1 和 1.0 会显示为文字变化。</li>
+    <li>“声明”取自 itemcount，“列报”取自 number_of_items，“实有”是可读的保存行数。声明外的行不一定有错。缺号只提示第一个，完整差异请看编号明细。</li>
+    <li>若本题出现重复容器、重复编号或字段残缺，整题留给人工复核。所比项相同也不说明版本、答案、附件或重新导入后的值相同。</li>
+    <li>打印仅含当前题的当前定义和当前页明细。JSON 保留所有题的复核结果。交接前请确认题序、计数和位置可以分享。</li>
+  </ol>
+</dialog>
+<script id="payload" type="application/json">~DATA~</script>
+<script>~SCRIPT~</script>
+</body>
+</html>
